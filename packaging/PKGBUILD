@@ -1,0 +1,21 @@
+# Maintainer: Alejandro Infante <157030248+ProAle9710@users.noreply.github.com>
+pkgname=gpu-picker
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Choose the integrated or dedicated GPU for each app (hybrid-graphics laptops)"
+arch=('any')
+url="https://github.com/ProAle9710/gpu-picker"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'hicolor-icon-theme')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+  cd "$pkgname-$pkgver"
+  python -m unittest discover -s tests
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+}

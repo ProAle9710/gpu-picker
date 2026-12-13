@@ -11,7 +11,7 @@ BINDIR=$PREFIX/bin
 
 if [ "${1:-}" = "--uninstall" ]; then
   rm -f "$BINDIR/gpu-picker" "$DATA/applications/$APP.desktop" \
-        "$DATA/icons/hicolor/scalable/apps/$APP.svg"
+        "$DATA/icons/hicolor/scalable/apps/$APP.svg" "$DATA/metainfo/$APP.metainfo.xml"
   echo "GPU Picker removed. Per-app settings were left in place; set apps back to"
   echo "'Automatic' before uninstalling if you want them gone."
   exit 0
@@ -26,6 +26,7 @@ PY
 
 install -Dm755 gpu_picker.py "$BINDIR/gpu-picker"
 install -Dm644 data/$APP.svg "$DATA/icons/hicolor/scalable/apps/$APP.svg"
+install -Dm644 data/$APP.metainfo.xml "$DATA/metainfo/$APP.metainfo.xml"
 mkdir -p "$DATA/applications"
 sed "s|@BINDIR@|$BINDIR|" data/$APP.desktop > "$DATA/applications/$APP.desktop"
 chmod 644 "$DATA/applications/$APP.desktop"

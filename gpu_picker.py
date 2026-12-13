@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Alejandro Infante
 """GPU Picker — choose, per application, whether it runs on the integrated GPU
 (power saving) or the dedicated GPU (high performance) on hybrid-graphics Linux
 laptops. Think of it as Windows' "Graphics settings" for Linux.

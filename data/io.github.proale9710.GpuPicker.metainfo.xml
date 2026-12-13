@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.proale9710.GpuPicker</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>GPU Picker</name>
+  <name xml:lang="es">Selector de GPU</name>
+  <summary>Choose the integrated or dedicated GPU for each app</summary>
+  <summary xml:lang="es">Elige la GPU integrada o la dedicada para cada app</summary>
+  <description>
+    <p>
+      Per-application GPU selection for hybrid-graphics laptops, like the Graphics settings page in Windows.
+      For every app or game, pick Automatic, Integrated (power saving) or Dedicated (high performance).
+    </p>
+    <p xml:lang="es">
+      Selección de GPU por aplicación para laptops con gráficos híbridos, como la Configuración de gráficos de Windows.
+      Para cada app o juego elige Automático, Integrada (ahorro) o Dedicada (alto rendimiento).
+    </p>
+    <ul>
+      <li>Intel or AMD integrated graphics with NVIDIA (proprietary or nouveau) or AMD Radeon dedicated graphics</li>
+      <li>Native apps, D-Bus activated apps, Flatpak apps and Faugus Launcher games</li>
+      <li>Shows whether the dedicated GPU is suspended and which programs use it, without waking it up</li>
+      <li>No root needed: settings are stored in your home folder</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.proale9710.GpuPicker.desktop</launchable>
+  <url type="homepage">https://github.com/ProAle9710/gpu-picker</url>
+  <url type="bugtracker">https://github.com/ProAle9710/gpu-picker/issues</url>
+  <developer id="io.github.proale9710">
+    <name>Alejandro Infante</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Settings</category>
+    <category>HardwareSettings</category>
+  </categories>
+  <keywords>
+    <keyword>GPU</keyword>
+    <keyword>NVIDIA</keyword>
+    <keyword>AMD</keyword>
+    <keyword>PRIME</keyword>
+    <keyword>hybrid graphics</keyword>
+  </keywords>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <releases>
+    <release version="1.0.0" date="2026-12-13">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

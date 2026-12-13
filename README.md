@@ -54,6 +54,18 @@ those copies. Overrides you wrote yourself are edited in place: only the GPU var
 
 ## Install
 
+### Packages (recommended)
+
+Download the files from the [latest release](https://github.com/ProAle9710/gpu-picker/releases/latest):
+
+```sh
+sudo dnf install ./gpu-picker-*.noarch.rpm      # Fedora / RHEL-like / openSUSE (zypper install)
+sudo apt install ./gpu-picker_*_all.deb         # Debian 13+ / Ubuntu 24.04+
+# Arch: build packaging/PKGBUILD with makepkg -si
+```
+
+### From source
+
 Requirements: Python 3, PyGObject, GTK 4 and libadwaita 1.4 or newer. These ship with Fedora 39+,
 Ubuntu 24.04+, Debian 13, Arch and openSUSE Tumbleweed.
 
@@ -66,6 +78,9 @@ git clone https://github.com/ProAle9710/gpu-picker && cd gpu-picker
 sudo ./install.sh           # or system-wide in /usr/local
 ./install.sh --uninstall
 ```
+
+To build the packages yourself, run `make rpm` (needs `rpmbuild`) or `make deb` (needs `dpkg-deb`).
+They are written to `dist/`.
 
 Then open **GPU Picker** from your app menu.
 
@@ -87,11 +102,12 @@ sysfs trees. They also apply every mode to fake apps in a temporary XDG director
 integrada y con NVIDIA (driver propietario o nouveau) o AMD Radeon como GPU dedicada.
 Todos los cambios se guardan en tu carpeta personal, así que no necesita root. La interfaz sale en español si tu sistema está en español.
 
-- Instalar: `./install.sh`. Después abre «Selector de GPU» desde el menú de apps.
+- Instalar: descarga el `.rpm` o el `.deb` de la [última versión](https://github.com/ProAle9710/gpu-picker/releases/latest), o desde el código ejecuta `./install.sh`. Después abre «Selector de GPU» desde el menú de apps.
 - Los cambios se aplican la próxima vez que abras la app, después de cerrarla del todo.
 - Con **Automático**, la app vuelve a su configuración original.
 - Para ver qué detectó en tu equipo: `gpu-picker --detect`.
 
 ## License
 
-MIT
+[GPL-3.0-or-later](LICENSE). You can use, study, modify and share GPU Picker freely.
+If you distribute a modified version, it must stay open source under the same license.
