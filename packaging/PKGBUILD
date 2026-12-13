@@ -1,6 +1,6 @@
 # Maintainer: Alejandro Infante <157030248+ProAle9710@users.noreply.github.com>
 pkgname=gpu-picker
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Choose the integrated or dedicated GPU for each app (hybrid-graphics laptops)"
 arch=('any')

@@ -1,4 +1,4 @@
-%{!?pkg_version: %global pkg_version 1.0.0}
+%{!?pkg_version: %global pkg_version 1.0.1}
 Name:           gpu-picker
 Version:        %{pkg_version}
 Release:        1%{?dist}
@@ -45,5 +45,8 @@ python3 -m unittest discover -s tests
 %{_metainfodir}/io.github.proale9710.GpuPicker.metainfo.xml
 
 %changelog
+* Sun Dec 13 2026 Alejandro Infante <157030248+ProAle9710@users.noreply.github.com> - 1.0.1-1
+- Fix crash listing apps with GLib < 2.86
+
 * Sun Dec 13 2026 Alejandro Infante <157030248+ProAle9710@users.noreply.github.com> - 1.0.0-1
 - First release

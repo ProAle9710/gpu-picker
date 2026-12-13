@@ -24,7 +24,7 @@ import platform
 import re
 import sys
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 APP_ID = "io.github.proale9710.GpuPicker"
 
 AUTO, IGPU, DGPU = 0, 1, 2
@@ -353,12 +353,16 @@ def backend():
     import gi
     from gi.repository import Gio, GLib
 
-    try:
-        gi.require_version("GioUnix", "2.0")
-        from gi.repository import GioUnix
-        DesktopAppInfo = GioUnix.DesktopAppInfo
-    except (ValueError, ImportError):
-        DesktopAppInfo = Gio.DesktopAppInfo
+    # GLib >= 2.86 moved DesktopAppInfo to GioUnix (Gio's is deprecated). Older GLib (e.g. 2.80
+    # on Ubuntu 24.04) also ships a GioUnix typelib, but loading it breaks the Gio methods.
+    DesktopAppInfo = Gio.DesktopAppInfo
+    if (GLib.MAJOR_VERSION, GLib.MINOR_VERSION) >= (2, 86):
+        try:
+            gi.require_version("GioUnix", "2.0")
+            from gi.repository import GioUnix
+            DesktopAppInfo = GioUnix.DesktopAppInfo
+        except (ValueError, ImportError, AttributeError):
+            pass
 
     user_data = GLib.get_user_data_dir()
     local_apps = os.path.join(user_data, "applications")

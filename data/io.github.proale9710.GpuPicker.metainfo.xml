@@ -45,6 +45,11 @@
     <display_length compare="ge">360</display_length>
   </requires>
   <releases>
+    <release version="1.0.1" date="2026-12-13">
+      <description>
+        <p>Fix a crash listing apps with GLib older than 2.86 (Ubuntu 24.04, Debian 13).</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-13">
       <description>
         <p>First release.</p>
