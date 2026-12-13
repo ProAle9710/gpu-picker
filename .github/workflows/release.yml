@@ -1,0 +1,35 @@
+# Builds the packages when a GitHub release is published and attaches them to it.
+# The .deb is built on Ubuntu 24.04 so it runs on Ubuntu 24.04+ / Debian 13+ (older glibc).
+name: release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  deb:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
+      - run: make deb
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.deb --clobber
+  rpm:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: fedora:latest
+    steps:
+      - run: dnf install -y git make cargo rust gtk4-devel libadwaita-devel rpm-build desktop-file-utils appstream gh
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$PWD"
+      - run: make rpm
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.rpm --clobber --repo "${{ github.repository }}"

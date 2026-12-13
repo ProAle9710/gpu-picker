@@ -1,21 +1,32 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 APP      := io.github.proale9710.GpuPicker
-VERSION  := $(shell python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('gpu_picker.py').read())[1])")
+VERSION  := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 PREFIX   ?= /usr
 BINDIR   ?= $(PREFIX)/bin
 DATADIR  ?= $(PREFIX)/share
 DESTDIR  ?=
 DIST     := dist
+RPMFLAGS ?=
+BIN      := target/release/gpu-picker
 
-.PHONY: all install uninstall test tarball rpm deb clean
+.PHONY: all build install uninstall test lint tarball rpm deb clean
 
-all:
+all: build
+
+build:
+	cargo build --release --locked
 
 test:
-	python3 -m unittest discover -s tests -v
+	cargo test --locked
 
+lint:
+	cargo fmt --check
+	cargo clippy --locked --all-targets -- -D warnings
+
+# install does not build: run `make` first (keeps `sudo make install` from compiling as root)
 install:
-	install -Dm755 gpu_picker.py $(DESTDIR)$(BINDIR)/gpu-picker
+	test -x $(BIN) || { echo "run 'make' first" >&2; exit 1; }
+	install -Dm755 $(BIN) $(DESTDIR)$(BINDIR)/gpu-picker
 	install -Dm644 data/$(APP).svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP).svg
 	install -Dm644 data/$(APP).metainfo.xml $(DESTDIR)$(DATADIR)/metainfo/$(APP).metainfo.xml
 	install -dm755 $(DESTDIR)$(DATADIR)/applications
@@ -35,10 +46,11 @@ tarball:
 rpm: tarball
 	mkdir -p $(DIST)/rpmbuild/SOURCES
 	cp $(DIST)/gpu-picker-$(VERSION).tar.gz $(DIST)/rpmbuild/SOURCES/
-	rpmbuild -bb packaging/gpu-picker.spec --define "_topdir $(CURDIR)/$(DIST)/rpmbuild" --define "pkg_version $(VERSION)" --define "dist %{nil}"
-	cp $(DIST)/rpmbuild/RPMS/noarch/*.rpm $(DIST)/
+	rpmbuild -bb $(RPMFLAGS) packaging/gpu-picker.spec --define "_topdir $(CURDIR)/$(DIST)/rpmbuild" \
+	  --define "pkg_version $(VERSION)" --define "dist %{nil}"
+	cp $(DIST)/rpmbuild/RPMS/*/*.rpm $(DIST)/
 
-deb:
+deb: build
 	VERSION=$(VERSION) packaging/build-deb.sh $(DIST)
 
 clean:

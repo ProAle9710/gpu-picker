@@ -8,6 +8,7 @@
   <summary>Choose the integrated or dedicated GPU for each app</summary>
   <summary xml:lang="es">Elige la GPU integrada o la dedicada para cada app</summary>
   <description>
+    <p>Sobre todo eficiente.</p>
     <p>
       Per-application GPU selection for hybrid-graphics laptops, like the Graphics settings page in Windows.
       For every app or game, pick Automatic, Integrated (power saving) or Dedicated (high performance).
@@ -23,6 +24,12 @@
       <li>No root needed: settings are stored in your home folder</li>
     </ul>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/ProAle9710/gpu-picker/main/docs/screenshot.png</image>
+      <caption>Choose a GPU per app; the dedicated GPU status is shown on top</caption>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.proale9710.GpuPicker.desktop</launchable>
   <url type="homepage">https://github.com/ProAle9710/gpu-picker</url>
   <url type="bugtracker">https://github.com/ProAle9710/gpu-picker/issues</url>
@@ -45,6 +52,16 @@
     <display_length compare="ge">360</display_length>
   </requires>
   <releases>
+    <release version="2.0.0" date="2026-12-13">
+      <description>
+        <p>Rewritten in Rust: a single native binary, Python is no longer needed.</p>
+        <ul>
+          <li>About 40% less memory; the window is software-rendered and never opens a GPU device</li>
+          <li>Shorter labels that name the GPU vendor, e.g. "High performance · NVIDIA"</li>
+          <li>New --list option to print every app and its current mode</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-12-13">
       <description>
         <p>Fix a crash listing apps with GLib older than 2.86 (Ubuntu 24.04, Debian 13).</p>

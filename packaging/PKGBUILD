@@ -1,18 +1,29 @@
 # Maintainer: Alejandro Infante <157030248+ProAle9710@users.noreply.github.com>
 pkgname=gpu-picker
-pkgver=1.0.1
+pkgver=2.0.0
 pkgrel=1
-pkgdesc="Choose the integrated or dedicated GPU for each app (hybrid-graphics laptops)"
-arch=('any')
+pkgdesc="Sobre todo eficiente. Choose the integrated or dedicated GPU for each app (hybrid-graphics laptops)"
+arch=('x86_64' 'aarch64')
 url="https://github.com/ProAle9710/gpu-picker"
 license=('GPL-3.0-or-later')
-depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'hicolor-icon-theme')
+depends=('gtk4' 'libadwaita' 'hicolor-icon-theme')
+makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
 check() {
   cd "$pkgname-$pkgver"
-  python -m unittest discover -s tests
+  cargo test --release --frozen
 }
 
 package() {

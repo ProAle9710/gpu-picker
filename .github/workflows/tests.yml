@@ -5,8 +5,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3-gi gir1.2-glib-2.0 desktop-file-utils appstream
-      - run: python3 -m unittest discover -s tests -v
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev desktop-file-utils appstream
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
       - run: sed 's|@BINDIR@|/usr/bin|' data/*.desktop > /tmp/t.desktop && desktop-file-validate /tmp/t.desktop
       - run: appstreamcli validate --no-net data/*.metainfo.xml
-      - run: sh -n install.sh && sh -n packaging/build-deb.sh

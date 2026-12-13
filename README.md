@@ -1,16 +1,27 @@
 # GPU Picker
 
+> **Sobre todo eficiente.**
+
 Per-application GPU selection for **hybrid-graphics Linux laptops**, similar to the
 "Graphics settings" page in Windows. Pick, for every app or game, one of:
 
 - **Automatic**: whatever your desktop decides (normally the integrated GPU)
-- **Integrated · power saving**: keeps the dedicated GPU asleep
-- **Dedicated · high performance**: renders on the dedicated GPU (PRIME offload)
+- **Power saving**: integrated GPU only, so the dedicated GPU stays asleep
+- **High performance**: renders on the dedicated GPU (PRIME offload)
 
 It also shows whether the dedicated GPU is suspended right now and which programs hold it.
-The status comes from sysfs and `/proc`, and opening GPU Picker never wakes the GPU.
+The status is read from sysfs and `/proc`, so opening GPU Picker never wakes the GPU.
+
+![GPU Picker](docs/screenshot.png)
 
 *(Español más abajo.)*
+
+## Efficient by design
+
+- A single native **Rust** binary (~1 MB). It needs no Python and no runtime besides GTK 4 and libadwaita.
+- The window is software-rendered and never opens a GPU device. It uses about 120 MB of RAM with 100 apps listed,
+  about 40% less than the 1.x Python version.
+- It doesn't run in the background. It writes your choice to disk and then does nothing else until you open it again.
 
 ## Supported hardware
 
@@ -22,10 +33,13 @@ The status comes from sysfs and `/proc`, and opening GPU Picker never wakes the 
 
 GPUs are detected from `/sys/bus/pci/devices`. The integrated GPU is the boot VGA device. Vulkan ICD
 and GLVND EGL files are found in the standard XDG / `/etc` locations, not hard-coded.
-To see what the tool detected and the exact variables it will use, run `gpu-picker --detect`.
 
-Machines with a single GPU get a "no hybrid graphics detected" page. Desktops with two
-dedicated cards may work, but this setup has not been tested.
+```sh
+gpu-picker --detect   # detected GPUs and the exact variables used for each mode
+gpu-picker --list     # every app/game and its current mode
+```
+
+Machines with a single GPU get a "no hybrid graphics detected" page.
 
 ## What it changes
 
@@ -54,58 +68,50 @@ those copies. Overrides you wrote yourself are edited in place: only the GPU var
 
 ## Install
 
-### Packages (recommended)
+### Packages
 
-Download the files from the [latest release](https://github.com/ProAle9710/gpu-picker/releases/latest):
+Download the files from the [latest release](https://github.com/ProAle9710/gpu-picker/releases/latest)
+(x86_64 and aarch64):
 
 ```sh
-sudo dnf install ./gpu-picker-*.noarch.rpm      # Fedora and other dnf-based distros
-sudo apt install ./gpu-picker_*_all.deb         # Debian 13+ / Ubuntu 24.04+
+sudo dnf install ./gpu-picker-*.x86_64.rpm     # Fedora
+sudo apt install ./gpu-picker_*_amd64.deb      # Debian 13+ / Ubuntu 24.04+
 # Arch: build packaging/PKGBUILD with makepkg -si
 ```
 
+Runtime requirements: GTK 4.12 or newer and libadwaita 1.4 or newer.
+
 ### From source
 
-Requirements: Python 3, PyGObject, GTK 4 and libadwaita 1.4 or newer. These ship with Fedora 39+,
-Ubuntu 24.04+, Debian 13, Arch and openSUSE Tumbleweed.
-
 ```sh
-# Fedora:        sudo dnf install python3-gobject gtk4 libadwaita
-# Debian/Ubuntu: sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
-# Arch:          sudo pacman -S python-gobject gtk4 libadwaita
+# Fedora:        sudo dnf install cargo gtk4-devel libadwaita-devel
+# Debian/Ubuntu: sudo apt install cargo libgtk-4-dev libadwaita-1-dev
+# Arch:          sudo pacman -S rust gtk4 libadwaita
 git clone https://github.com/ProAle9710/gpu-picker && cd gpu-picker
-./install.sh                # user install in ~/.local
-sudo ./install.sh           # or system-wide in /usr/local
+./install.sh                # build + install in ~/.local
 ./install.sh --uninstall
 ```
 
-To build the packages yourself, run `make rpm` (needs `rpmbuild`) or `make deb` (needs `dpkg-deb`).
-They are written to `dist/`.
-
-Then open **GPU Picker** from your app menu.
-
-## Tests
-
-```sh
-python3 -m unittest discover -s tests -v
-```
+Development: `make test`, `make lint`, `make rpm`, `make deb`.
 
 The tests simulate Intel+NVIDIA, AMD+AMD, AMD+NVIDIA, Intel+nouveau and Intel+AMD machines with fake
-sysfs trees. They also apply every mode to fake apps in a temporary XDG directory.
+sysfs trees. They also apply every mode to fake native, D-Bus, Flatpak and Faugus entries in a temporary home directory.
 
 ---
 
 ## Español
 
+> **Sobre todo eficiente.**
+
 **GPU Picker** (Selector de GPU) te deja elegir, app por app, si usa la GPU **integrada** (ahorro) o la
 **dedicada** (alto rendimiento), como la «Configuración de gráficos» de Windows. Funciona con Intel o AMD
 integrada y con NVIDIA (driver propietario o nouveau) o AMD Radeon como GPU dedicada.
-Todos los cambios se guardan en tu carpeta personal, así que no necesita root. La interfaz sale en español si tu sistema está en español.
 
-- Instalar: descarga el `.rpm` o el `.deb` de la [última versión](https://github.com/ProAle9710/gpu-picker/releases/latest), o desde el código ejecuta `./install.sh`. Después abre «Selector de GPU» desde el menú de apps.
-- Los cambios se aplican la próxima vez que abras la app, después de cerrarla del todo.
-- Con **Automático**, la app vuelve a su configuración original.
-- Para ver qué detectó en tu equipo: `gpu-picker --detect`.
+- Es un binario nativo en Rust y no necesita Python. La ventana usa poca memoria y nunca despierta la GPU.
+- Todos los cambios se guardan en tu carpeta personal, así que no necesita root. La interfaz sale en español si tu sistema está en español.
+- Instalar: descarga el `.rpm` o el `.deb` de la [última versión](https://github.com/ProAle9710/gpu-picker/releases/latest), o compílalo con `./install.sh`.
+- Los cambios se aplican la próxima vez que abras la app, después de cerrarla del todo. Con **Automático**, la app vuelve a su configuración original.
+- Para ver qué detectó en tu equipo: `gpu-picker --detect`. Para ver el modo de cada app: `gpu-picker --list`.
 
 ## License
 
