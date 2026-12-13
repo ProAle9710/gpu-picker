@@ -35,7 +35,7 @@ tarball:
 rpm: tarball
 	mkdir -p $(DIST)/rpmbuild/SOURCES
 	cp $(DIST)/gpu-picker-$(VERSION).tar.gz $(DIST)/rpmbuild/SOURCES/
-	rpmbuild -bb packaging/gpu-picker.spec --define "_topdir $(CURDIR)/$(DIST)/rpmbuild" --define "pkg_version $(VERSION)"
+	rpmbuild -bb packaging/gpu-picker.spec --define "_topdir $(CURDIR)/$(DIST)/rpmbuild" --define "pkg_version $(VERSION)" --define "dist %{nil}"
 	cp $(DIST)/rpmbuild/RPMS/noarch/*.rpm $(DIST)/
 
 deb:

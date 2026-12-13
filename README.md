@@ -59,7 +59,7 @@ those copies. Overrides you wrote yourself are edited in place: only the GPU var
 Download the files from the [latest release](https://github.com/ProAle9710/gpu-picker/releases/latest):
 
 ```sh
-sudo dnf install ./gpu-picker-*.noarch.rpm      # Fedora / RHEL-like / openSUSE (zypper install)
+sudo dnf install ./gpu-picker-*.noarch.rpm      # Fedora and other dnf-based distros
 sudo apt install ./gpu-picker_*_all.deb         # Debian 13+ / Ubuntu 24.04+
 # Arch: build packaging/PKGBUILD with makepkg -si
 ```
