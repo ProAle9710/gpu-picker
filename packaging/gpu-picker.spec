@@ -10,7 +10,7 @@ BuildArch:      noarch
 
 BuildRequires:  make
 BuildRequires:  desktop-file-utils
-BuildRequires:  libappstream-glib
+BuildRequires:  appstream
 Requires:       python3
 Requires:       python3-gobject
 Requires:       gtk4
@@ -33,7 +33,7 @@ Flatpak apps and Faugus Launcher games. Settings live in the user's home.
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.proale9710.GpuPicker.desktop
-appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.proale9710.GpuPicker.metainfo.xml
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/io.github.proale9710.GpuPicker.metainfo.xml
 python3 -m unittest discover -s tests
 
 %files
