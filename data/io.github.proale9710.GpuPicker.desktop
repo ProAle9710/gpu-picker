@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=GPU Picker
+Name[es]=Selector de GPU
+GenericName=Per-app GPU selection
+GenericName[es]=GPU por aplicación
+Comment=Choose whether each app or game runs on the integrated or the dedicated GPU
+Comment[es]=Elige si cada app o juego usa la GPU integrada o la dedicada
+Keywords=gpu;graphics;nvidia;amd;radeon;intel;prime;hybrid;dgpu;igpu;offload;
+Keywords[es]=gpu;gráficos;graficos;nvidia;amd;radeon;intel;rtx;híbrida;rendimiento;
+Exec=@BINDIR@/gpu-picker
+Icon=io.github.proale9710.GpuPicker
+Categories=Settings;HardwareSettings;
+StartupNotify=true

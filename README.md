@@ -1,0 +1,97 @@
+# GPU Picker
+
+Per-application GPU selection for **hybrid-graphics Linux laptops**, similar to the
+"Graphics settings" page in Windows. Pick, for every app or game, one of:
+
+- **Automatic**: whatever your desktop decides (normally the integrated GPU)
+- **Integrated · power saving**: keeps the dedicated GPU asleep
+- **Dedicated · high performance**: renders on the dedicated GPU (PRIME offload)
+
+It also shows whether the dedicated GPU is suspended right now and which programs hold it.
+The status comes from sysfs and `/proc`, and opening GPU Picker never wakes the GPU.
+
+*(Español más abajo.)*
+
+## Supported hardware
+
+| Integrated | Dedicated | How the dedicated GPU is selected |
+|---|---|---|
+| Intel / AMD | NVIDIA, proprietary driver | `__NV_PRIME_RENDER_OFFLOAD`, `__GLX_VENDOR_LIBRARY_NAME=nvidia`, NVIDIA EGL/Vulkan |
+| Intel / AMD | NVIDIA, nouveau | `DRI_PRIME=1`, `MESA_VK_DEVICE_SELECT` |
+| Intel / AMD | AMD Radeon | `DRI_PRIME=1`, `MESA_VK_DEVICE_SELECT` |
+
+GPUs are detected from `/sys/bus/pci/devices`. The integrated GPU is the boot VGA device. Vulkan ICD
+and GLVND EGL files are found in the standard XDG / `/etc` locations, not hard-coded.
+To see what the tool detected and the exact variables it will use, run `gpu-picker --detect`.
+
+Machines with a single GPU get a "no hybrid graphics detected" page. Desktops with two
+dedicated cards may work, but this setup has not been tested.
+
+## What it changes
+
+GPU Picker changes nothing outside your home directory and needs no root:
+
+| Kind | Where |
+|---|---|
+| Native apps | a copy of the `.desktop` file in `~/.local/share/applications/` with `Exec=/usr/bin/env VARS… cmd` on every Exec line, plus `PrefersNonDefaultGPU` / `X-KDE-RunOnDiscreteGpu` |
+| D-Bus activated apps (GNOME Terminal, Characters…) | also a copy of the D-Bus `.service` file in `~/.local/share/dbus-1/services/` |
+| Flatpak apps | the `[Environment]` group of `~/.local/share/flatpak/overrides/<app-id>` |
+| [Faugus Launcher](https://github.com/Faugus/faugus-launcher) games | `launch_arguments` in `faugus-launcher/games.json` |
+
+Copies created by GPU Picker carry an `X-GpuPicker-Copy` marker. Choosing **Automatic** deletes
+those copies. Overrides you wrote yourself are edited in place: only the GPU variables are added or removed.
+
+### Things to know
+
+- **Close the app completely before the change takes effect.** Browsers, terminals and D-Bus
+  services often keep running in the background after you close their last window.
+- A local `.desktop` copy hides the system one. If a package update changes the system `Exec` line,
+  set the app back to Automatic and then choose the GPU again.
+- **Flatpak + NVIDIA**: the app needs the `org.freedesktop.Platform.GL.nvidia-<driver-version>` extension
+  that matches your host driver. GPU Picker warns you when it is missing.
+- **Faugus Launcher**: close it before changing a game, because it may overwrite `games.json`.
+- Steam games are not listed. Use Steam's launch options or `PrefersNonDefaultGPU` for those.
+
+## Install
+
+Requirements: Python 3, PyGObject, GTK 4 and libadwaita 1.4 or newer. These ship with Fedora 39+,
+Ubuntu 24.04+, Debian 13, Arch and openSUSE Tumbleweed.
+
+```sh
+# Fedora:        sudo dnf install python3-gobject gtk4 libadwaita
+# Debian/Ubuntu: sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+# Arch:          sudo pacman -S python-gobject gtk4 libadwaita
+git clone https://github.com/ProAle9710/gpu-picker && cd gpu-picker
+./install.sh                # user install in ~/.local
+sudo ./install.sh           # or system-wide in /usr/local
+./install.sh --uninstall
+```
+
+Then open **GPU Picker** from your app menu.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The tests simulate Intel+NVIDIA, AMD+AMD, AMD+NVIDIA, Intel+nouveau and Intel+AMD machines with fake
+sysfs trees. They also apply every mode to fake apps in a temporary XDG directory.
+
+---
+
+## Español
+
+**GPU Picker** (Selector de GPU) te deja elegir, app por app, si usa la GPU **integrada** (ahorro) o la
+**dedicada** (alto rendimiento), como la «Configuración de gráficos» de Windows. Funciona con Intel o AMD
+integrada y con NVIDIA (driver propietario o nouveau) o AMD Radeon como GPU dedicada.
+Todos los cambios se guardan en tu carpeta personal, así que no necesita root. La interfaz sale en español si tu sistema está en español.
+
+- Instalar: `./install.sh`. Después abre «Selector de GPU» desde el menú de apps.
+- Los cambios se aplican la próxima vez que abras la app, después de cerrarla del todo.
+- Con **Automático**, la app vuelve a su configuración original.
+- Para ver qué detectó en tu equipo: `gpu-picker --detect`.
+
+## License
+
+MIT
