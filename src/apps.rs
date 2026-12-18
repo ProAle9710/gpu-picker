@@ -428,6 +428,10 @@ impl Item {
                             .unwrap_or("");
                         let new = build_args(old, &r.native(mode));
                         g["launch_arguments"] = Value::String(new.clone());
+                        // Faugus >= 2.6 applies its own per-game GPU after our args and warms the dGPU
+                        if g.get("gpu").is_some() {
+                            g["gpu"] = Value::String(String::new());
+                        }
                         *args = new;
                     }
                 }
@@ -688,7 +692,7 @@ mod tests {
         let home = root.join("home");
         write(
             &home.join(".local/share/faugus-launcher/games.json"),
-            r#"[{"gameid": "mygame", "title": "My Game", "launch_arguments": "PROTON_LOG=1", "extra": [1, "ñ"]}]"#,
+            r#"[{"gameid": "mygame", "title": "My Game", "launch_arguments": "PROTON_LOG=1", "gpu": "0000:01:00.0", "extra": [1, "ñ"]}]"#,
         );
         let paths = Paths {
             home: home.clone(),
@@ -775,6 +779,7 @@ mod tests {
         .unwrap();
         assert_eq!(gj[0]["launch_arguments"], "PROTON_LOG=1");
         assert_eq!(gj[0]["extra"][1], "ñ");
+        assert_eq!(gj[0]["gpu"], "");
     }
 
     #[test]
