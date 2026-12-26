@@ -61,7 +61,13 @@ fn draw(
         cr.save()?;
         cr.translate(w / 2.0 + side * away + shake, 0.0);
         let (r, g, b) = color(name);
-        cr.set_source_rgb(r, g, b);
+        // Two GPUs of the same vendor: darken the integrated one so the panels stay distinct
+        let k = if side < 0.0 && names[0] == names[1] {
+            0.5
+        } else {
+            1.0
+        };
+        cr.set_source_rgb(r * k, g * k, b * k);
         // Wider than its half, so neither the shake nor the slant uncovers the border
         cr.move_to(slant, 0.0);
         cr.line_to(side * w, 0.0);
