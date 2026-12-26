@@ -51,6 +51,9 @@ cargo test --release --locked
 %{_metainfodir}/io.github.proale9710.GpuPicker.metainfo.xml
 
 %changelog
+* Sat Dec 26 2026 Alejandro Infante <157030248+ProAle9710@users.noreply.github.com> - 2.1.1-1
+- Opening transition: tell apart two GPUs of the same vendor
+
 * Sat Dec 26 2026 Alejandro Infante <157030248+ProAle9710@users.noreply.github.com> - 2.1.0-1
 - GPU choices are no longer cut off
 - Show commercial GPU names; short opening transition

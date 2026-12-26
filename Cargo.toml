@@ -1,6 +1,6 @@
 [package]
 name = "gpu-picker"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Sobre todo eficiente. Choose the integrated or dedicated GPU for each app on hybrid-graphics Linux laptops"

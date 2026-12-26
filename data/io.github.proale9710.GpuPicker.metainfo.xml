@@ -52,6 +52,11 @@
     <display_length compare="ge">360</display_length>
   </requires>
   <releases>
+    <release version="2.1.1" date="2026-12-26">
+      <description>
+        <p>The opening transition tells apart two GPUs of the same vendor (AMD + AMD, Intel + Intel Arc).</p>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-26">
       <description>
         <ul>
