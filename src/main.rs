@@ -8,6 +8,7 @@ mod apps;
 mod exec;
 mod gpu;
 mod i18n;
+mod intro;
 mod status;
 mod ui;
 

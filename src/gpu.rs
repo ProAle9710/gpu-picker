@@ -120,6 +120,16 @@ impl Gpu {
             .collect()
     }
 
+    /// Commercial name, "NVIDIA RTX 3050 Mobile"; the PCI ID when the system can't name it.
+    pub fn title(&self) -> String {
+        ["/usr/share/hwdata/pci.ids", "/usr/share/misc/pci.ids"]
+            .iter()
+            .find_map(|p| fs::read(p).ok())
+            .and_then(|db| model_name(&String::from_utf8_lossy(&db), &self.pci_id()))
+            .map(|m| format!("{} {m}", self.vendor_name()))
+            .unwrap_or_else(|| self.describe())
+    }
+
     pub fn describe(&self) -> String {
         let drv = if self.driver.is_empty() {
             "no driver"
@@ -128,6 +138,29 @@ impl Gpu {
         };
         format!("{} {} ({})", self.vendor_name(), self.pci_id(), drv)
     }
+}
+
+/// Look up "10de:25a5" in the text of pci.ids: "GA107M [GeForce RTX 3050 Mobile]" gives
+/// "RTX 3050 Mobile".
+fn model_name(db: &str, pci_id: &str) -> Option<String> {
+    let (vendor, device) = pci_id.split_once(':')?;
+    let (vendor, device) = (format!("{vendor}  "), format!("\t{device}  "));
+    let name = db
+        .lines()
+        .skip_while(|l| !l.starts_with(&vendor))
+        .skip(1)
+        .take_while(|l| l.starts_with(['\t', '#']))
+        .find_map(|l| l.strip_prefix(&device))?;
+    let name = match name.split_once('[') {
+        Some((_, marketing)) => marketing.split(']').next().unwrap_or(marketing),
+        None => name,
+    };
+    // The caller already puts the vendor in front ("Intel Arc Graphics", "AMD Radeon PRO V710")
+    let name = ["GeForce ", "Intel ", "AMD "]
+        .iter()
+        .find_map(|p| name.strip_prefix(p))
+        .unwrap_or(name);
+    Some(name.strip_suffix(" Graphics").unwrap_or(name).to_string())
 }
 
 pub struct Gpus {
@@ -466,6 +499,24 @@ pub fn flatpak_nvidia_ext() -> Option<(String, bool)> {
 pub(crate) mod tests {
     use super::*;
     use std::os::unix::fs::symlink;
+
+    #[test]
+    fn model_names_from_pci_ids() {
+        let db = "# list\n1002  AMD\n\t25a5  Wrong vendor\n\
+                  10de  NVIDIA Corporation\n\t25a5  GA107M [GeForce RTX 3050 Mobile]\n\
+                  \t\t1028 0b19  Subsystem\n\
+                  8086  Intel Corporation\n\t46a6  Alder Lake-P GT2 [Iris Xe Graphics]\n\
+                  \t0046  Core Processor\n\t7d55  Meteor Lake-P [Intel Arc Graphics]\n\
+                  \t7d45  Meteor Lake-P [Intel Graphics]\n";
+        let name = |id| model_name(db, id);
+        assert_eq!(name("10de:25a5").as_deref(), Some("RTX 3050 Mobile"));
+        assert_eq!(name("8086:46a6").as_deref(), Some("Iris Xe"));
+        assert_eq!(name("8086:0046").as_deref(), Some("Core Processor"));
+        assert_eq!(name("8086:7d55").as_deref(), Some("Arc"));
+        assert_eq!(name("8086:7d45").as_deref(), Some("Graphics"));
+        assert_eq!(name("10de:46a6"), None);
+        assert_eq!(name(":"), None);
+    }
 
     // (addr, vendor, device, boot_vga, driver, class)
     type Dev = (

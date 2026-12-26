@@ -2,6 +2,7 @@
 use crate::apps::{APP_ID, Item, Kind, Paths, collect};
 use crate::gpu::{self, Gpus, Mode, Recipes, SearchDirs, flatpak_nvidia_ext};
 use crate::i18n::tr;
+use crate::intro;
 use crate::status::{dgpu_users, faugus_running};
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -27,6 +28,40 @@ fn icon_for(name: Option<&str>) -> gtk::Image {
         _ => img.set_icon_name(Some("application-x-executable")),
     }
     img
+}
+
+/// AdwComboRow's own factories cut the text at 20 characters ("High performance · NV…"); these
+/// always show it whole. `check_for` adds the tick that marks the current choice in the popup.
+fn label_factory(check_for: Option<&adw::ComboRow>) -> gtk::SignalListItemFactory {
+    let factory = gtk::SignalListItemFactory::new();
+    let combo = check_for.map(|c| c.downgrade());
+    factory.connect_setup(move |_, obj| {
+        let li = obj.downcast_ref::<gtk::ListItem>().expect("a ListItem");
+        let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let label = gtk::Label::builder().xalign(0.0).build();
+        li.property_expression("item")
+            .chain_property::<gtk::StringObject>("string")
+            .bind(&label, "label", gtk::Widget::NONE);
+        content.append(&label);
+        if let Some(combo) = combo.as_ref().and_then(|c| c.upgrade()) {
+            let check = gtk::Image::from_icon_name("object-select-symbolic");
+            content.append(&check);
+            let update = {
+                let (combo, li) = (combo.downgrade(), li.downgrade());
+                move || {
+                    if let (Some(combo), Some(li)) = (combo.upgrade(), li.upgrade()) {
+                        let on = combo.selected() == li.position();
+                        check.set_opacity(if on { 1.0 } else { 0.0 });
+                    }
+                }
+            };
+            let u = update.clone();
+            li.connect_position_notify(move |_| u());
+            combo.connect_selected_notify(move |_| update());
+        }
+        li.set_child(Some(&content));
+    });
+    factory
 }
 
 struct Row {
@@ -141,8 +176,8 @@ fn status_group(
         .title(tr("Dedicated GPU"))
         .description(glib::markup_escape_text(&format!(
             "{}  +  {}",
-            igpu.describe(),
-            dgpu.describe()
+            igpu.title(),
+            dgpu.title()
         )))
         .build();
     let row = adw::ActionRow::new();
@@ -203,11 +238,12 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&header);
     tv.set_content(Some(&toasts));
-    window.set_content(Some(&tv));
+    let overlay = gtk::Overlay::builder().child(&tv).build();
+    window.set_content(Some(&overlay));
 
     let gpus: Gpus = gpu::detect(&gpu::default_sysfs());
     let (Some(igpu), Some(dgpu)) = (gpus.integrated.clone(), gpus.dedicated.clone()) else {
-        let found: Vec<String> = gpus.all.iter().map(gpu::Gpu::describe).collect();
+        let found: Vec<String> = gpus.all.iter().map(gpu::Gpu::title).collect();
         let found = if found.is_empty() {
             tr("none").to_string()
         } else {
@@ -225,6 +261,11 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
         ));
         return window;
     };
+
+    intro::play(
+        &overlay,
+        [&igpu, &dgpu].map(|g| g.vendor_name().to_string()),
+    );
 
     let search = gtk::SearchEntry::builder()
         .hexpand(true)
@@ -256,6 +297,7 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
 
     let (games, apps) = collect(&state.paths);
     let model = gtk::StringList::new(&state.labels.iter().map(String::as_str).collect::<Vec<_>>());
+    let factory = label_factory(None);
     let add_rows = |title: &str, items: Vec<Item>| {
         if items.is_empty() {
             return;
@@ -266,7 +308,9 @@ fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
                 .title(glib::markup_escape_text(&item.name))
                 .subtitle(glib::markup_escape_text(&state.subtitle(&item)))
                 .model(&model)
+                .factory(&factory)
                 .build();
+            row.set_list_factory(Some(&label_factory(Some(&row))));
             row.add_prefix(&icon_for(item.icon.as_deref()));
             row.set_selected(item.current(&state.paths) as u32);
             let r = Rc::new(Row {

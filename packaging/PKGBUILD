@@ -1,12 +1,13 @@
 # Maintainer: Alejandro Infante <157030248+ProAle9710@users.noreply.github.com>
 pkgname=gpu-picker
-pkgver=2.0.0
+pkgver=2.1.0
 pkgrel=1
 pkgdesc="Sobre todo eficiente. Choose the integrated or dedicated GPU for each app (hybrid-graphics laptops)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/ProAle9710/gpu-picker"
 license=('GPL-3.0-or-later')
 depends=('gtk4' 'libadwaita' 'hicolor-icon-theme')
+optdepends=('hwdata: commercial GPU names')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')

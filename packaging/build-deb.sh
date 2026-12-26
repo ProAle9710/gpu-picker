@@ -29,6 +29,7 @@ Version: $VERSION
 Architecture: $ARCH
 Maintainer: Alejandro Infante <157030248+ProAle9710@users.noreply.github.com>
 Installed-Size: $SIZE
+Recommends: pci.ids
 Depends: libgtk-4-1 (>= 4.12), libadwaita-1-0 (>= 1.4), libc6, hicolor-icon-theme
 Section: utils
 Priority: optional

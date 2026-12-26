@@ -52,6 +52,15 @@
     <display_length compare="ge">360</display_length>
   </requires>
   <releases>
+    <release version="2.1.0" date="2026-12-26">
+      <description>
+        <ul>
+          <li>The GPU choices are no longer cut off</li>
+          <li>GPUs are shown by their commercial name instead of their PCI ID</li>
+          <li>Short opening transition (skipped when animations are turned off)</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0" date="2026-12-13">
       <description>
         <p>Rewritten in Rust: a single native binary, Python is no longer needed.</p>
